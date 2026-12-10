@@ -7,7 +7,7 @@
 
 Name: open-code
 # renovate: datasource=custom.opencode-desktop depName=opencode-desktop
-Version: 2.4.6
+Version: 2.5.1
 Release: 1%{?dist}
 Summary: The open source AI coding agent
 
