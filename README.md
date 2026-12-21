@@ -187,7 +187,7 @@ For automatic COPR rebuilds from GitHub:
 
 ## Local validation
 
-The repository uses GitHub Actions to validate spec changes in a Fedora 45 container on the Ubuntu 24.04 runner. This CI target does not retire any configured COPR chroot.
+The repository uses GitHub Actions to validate spec changes in a Fedora 45 container on the Ubuntu 26.04 runner. This CI target does not retire any configured COPR chroot.
 
 Prefer running the same checks in a temporary Fedora container with Podman so the host worktree stays clean and the toolchain stays close to CI.
 
