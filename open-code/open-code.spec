@@ -2,86 +2,137 @@
 %global __brp_strip %{nil}
 %global __brp_strip_lto %{nil}
 %global __brp_strip_comment_note %{nil}
-# The bundled upstream Electron/node payload includes musl add-ons that are not used on Fedora.
-%global __requires_exclude_from ^/opt/OpenCode/resources/app\.asar\.unpacked/node_modules/(@msgpackr-extract/msgpackr-extract-linux-x64/.*\.musl\.node|@parcel/watcher-linux-x64-musl/.*\.node)$
 
 Name: open-code
 # renovate: datasource=custom.opencode-desktop depName=opencode-desktop
-Version: 2.5.1
+Version: 2.6.6
 Release: 1%{?dist}
 Summary: The open source AI coding agent
 
-License: MIT
+License: MIT AND CC0-1.0
 URL: https://github.com/anomalyco/opencode
 Source0: https://opencode.ai/files/bin/%{version}/opencode-desktop-linux-x86_64.rpm
-Source1: https://raw.githubusercontent.com/anomalyco/opencode/v%{version}/LICENSE
-Source2: https://opencode.ai/files/bin/%{version}/opencode-linux-x64.tar.gz
 
 ExclusiveArch: x86_64
 
+BuildRequires: appstream
 BuildRequires: cpio
 BuildRequires: desktop-file-utils
 BuildRequires: rpm-build
-BuildRequires: tar
+
+# Preserve upstream's desktop runtime dependencies that RPM does not auto-detect.
+Requires: alsa-lib%{?_isa}
+Requires: at-spi2-atk%{?_isa}
+Requires: atk%{?_isa}
+Requires: cairo%{?_isa}
+Requires: cups-libs%{?_isa}
+Requires: dbus-libs%{?_isa}
+Requires: fontconfig%{?_isa}
+Requires: libdrm%{?_isa}
+Requires: libXcomposite%{?_isa}
+Requires: libXdamage%{?_isa}
+Requires: libXfixes%{?_isa}
+Requires: libxkbcommon%{?_isa}
+Requires: libXrandr%{?_isa}
+Requires: mesa-libgbm%{?_isa}
+Requires: nspr%{?_isa}
+Requires: nss%{?_isa}
+Requires: pango%{?_isa}
+# The desktop also loads this library at runtime when using X11.
+Requires: libxkbcommon-x11%{?_isa}
 
 %description
 OpenCode is an open source AI coding agent desktop application.
 
-This package republishes the upstream x86_64 desktop RPM payload through COPR
-and installs the matching upstream x86_64 CLI release artifact.
+This package republishes the upstream x86_64 desktop RPM payload through COPR.
 
 %prep
 %setup -q -c -T
 rpm2cpio %{SOURCE0} | cpio -idm --quiet
-mkdir cli
-tar -xzf %{SOURCE2} -C cli
 
 %build
 
 %install
 cp -a opt usr %{buildroot}/
 rm -rf %{buildroot}%{_prefix}/lib/.build-id
-install -Dpm 0755 cli/opencode %{buildroot}%{_bindir}/opencode
-ln -s opencode %{buildroot}%{_bindir}/opencode-cli
-install -Dpm 0644 %{SOURCE1} %{buildroot}%{_licensedir}/%{name}/LICENSE
+
+# Keep the software-center listing when the upstream RPM does not ship it.
+metainfo=%{buildroot}%{_metainfodir}/ai.opencode.desktop.metainfo.xml
+if [ ! -e "$metainfo" ]; then
+  install -d "$(dirname "$metainfo")"
+  cat > "$metainfo" <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>ai.opencode.desktop</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>OpenCode</name>
+  <summary>Open source AI coding agent</summary>
+  <developer id="ly.anoma">
+    <name>Anomaly Innovations Inc.</name>
+  </developer>
+  <description>
+    <p>OpenCode is an open source coding agent with a desktop interface. It helps you write and run code with AI models from multiple providers.</p>
+  </description>
+  <launchable type="desktop-id">ai.opencode.desktop.desktop</launchable>
+  <url type="bugtracker">https://github.com/anomalyco/opencode/issues</url>
+  <url type="homepage">https://opencode.ai</url>
+  <url type="vcs-browser">https://github.com/anomalyco/opencode</url>
+</component>
+EOF
+fi
 
 %check
-test -x opt/OpenCode/ai.opencode
-test -x cli/opencode
-desktop-file-validate usr/share/applications/ai.opencode.desktop.desktop
-desktop-file-validate usr/share/applications/opencode-desktop.desktop
-# Test both public names and the private CLI used by the unmodified desktop.
-for command in %{buildroot}%{_bindir}/opencode %{buildroot}%{_bindir}/opencode-cli opt/OpenCode/resources/opencode-cli; do
-  test "$("$command" --version)" = "opencode v%{version}"
-  help=$("$command" --help 2>&1)
-  case "$help" in \
-    *"opencode <subcommand>"*"service"*) ;; \
-    *)
-      printf '%s\n' "$command no longer exposes the expected OpenCode root help" >&2
-      exit 1
-      ;;
-  esac
-  help=$("$command" service --help 2>&1)
-  case "$help" in \
-    *"opencode service <subcommand>"*"start"*"status"*"stop"*) ;; \
-    *)
-      printf '%s\n' "$command no longer exposes the expected OpenCode service help" >&2
-      exit 1
-      ;;
-  esac
+appstreamcli validate-tree --no-net %{buildroot}
+test -x %{buildroot}%{_bindir}/opencode
+test "$(readlink %{buildroot}/opt/OpenCode/ai.opencode)" = "../..%{_bindir}/opencode"
+test -x %{buildroot}/opt/OpenCode/ai.opencode
+for launcher in ai.opencode.desktop.desktop opencode-desktop.desktop; do
+  entry="%{buildroot}%{_datadir}/applications/$launcher"
+  desktop-file-validate "$entry"
+  grep -Fxq 'Exec=%{_bindir}/opencode %%u' "$entry"
 done
 
+# Test the private CLI used by the unmodified desktop.
+command=%{buildroot}%{_datadir}/opencode/opencode-cli
+test "$(cat "$command.version")" = "%{version}"
+test "$("$command" --version)" = "opencode v%{version}"
+help=$("$command" --help 2>&1)
+case "$help" in \
+  *"opencode <subcommand>"*"service"*) ;; \
+  *)
+    printf '%s\n' "$command no longer exposes the expected OpenCode root help" >&2
+    exit 1
+    ;;
+esac
+help=$("$command" service --help 2>&1)
+case "$help" in \
+  *"opencode service <subcommand>"*"start"*"status"*"stop"*) ;; \
+  *)
+    printf '%s\n' "$command no longer exposes the expected OpenCode service help" >&2
+    exit 1
+    ;;
+esac
+
 %files
-%license %{_licensedir}/%{name}/LICENSE
+%dir %{_docdir}/opencode
+%license %{_docdir}/opencode/LICENSE
+%doc %{_docdir}/opencode/THIRD_PARTY_NOTICES.md
 %{_bindir}/opencode
-%{_bindir}/opencode-cli
 %{_datadir}/applications/ai.opencode.desktop.desktop
 %{_datadir}/applications/opencode-desktop.desktop
-%{_datadir}/icons/hicolor/*/apps/ai.opencode.png
+%{_datadir}/icons/hicolor/*/apps/opencode.png
 %{_metainfodir}/ai.opencode.desktop.metainfo.xml
+%{_datadir}/opencode
 /opt/OpenCode
 
 %changelog
+* Sun Dec 20 2026 Nikos <14947634+Iolaum@users.noreply.github.com> - 2.6.6-1
+- repackage the new upstream desktop layout without replacing its opencode command
+- drop the separate CLI artifact and compatibility command; check the bundled CLI
+- declare desktop runtime libraries not picked up by RPM dependency scanning
+- supply downstream AppStream metadata without a screenshot when upstream omits it
+
 * Sun Oct 25 2026 Nikos <14947634+Iolaum@users.noreply.github.com> - 2.1.4-1
 - follow stable v2 desktop and matching CLI artifacts from the upstream files service
 - expose opencode with an opencode-cli compatibility symlink

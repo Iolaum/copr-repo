@@ -39,12 +39,12 @@ It is not used to:
 
 
 - package name in this repository and in RPM metadata should be `open-code`
-- approach: repackage stable **v2** desktop `.rpm` releases and install the matching standalone CLI artifact from `https://opencode.ai/files/bin/<version>/`
+- approach: repackage the stable **v2** desktop RPM from `https://opencode.ai/files/bin/<version>/`
 - primary architecture: `x86_64`
 - secondary architecture: `aarch64` is planned but not yet enabled
 - preserve the upstream desktop application payload as-is
-- expose the standalone CLI as `opencode`, with an RPM-owned `opencode-cli -> opencode` compatibility symlink
-- preserve the desktop’s private bundled `opencode-cli`; the desktop executable is `/opt/OpenCode/ai.opencode`, not either public CLI command
+- keep upstream’s `/usr/bin/opencode` desktop executable, `/opt/OpenCode/ai.opencode` symlink, desktop launchers, and private `/usr/share/opencode/opencode-cli`
+- supply an AppStream listing without a screenshot when the upstream RPM omits it
 
 This approach is chosen because it matches the current local workflow of consuming upstream release artifacts and publishing them as installable packages, while moving repository generation and hosting into COPR.
 
@@ -52,24 +52,20 @@ Packaging note:
 
 - `open-code` disables Fedora RPM strip-related BRP post-processing during rebuilds
 - this protects upstream-provided binary payloads from being modified during repackaging
-- the spec checks the version, root help, and service help of both public CLI names and the desktop’s bundled CLI
-- Renovate follows the stable desktop update API, not the v1 GitHub Releases stream; the matching CLI must fetch and pass the build checks before an update is accepted
+- the spec validates both desktop entries and checks the bundled CLI’s version, root help, and service help
+- Renovate follows the stable desktop update API, not the v1 GitHub Releases stream; its metadata gate still requires matching desktop and CLI records, but the spec only downloads the desktop RPM
 
 Install on Fedora:
 
 ```bash
 sudo dnf copr enable iolaum/aitoolkit
 sudo dnf install open-code
-opencode --version
-opencode-cli --version  # compatibility name
 ```
 
-The v2 package upgrades the existing `open-code` package; it is not a side-by-side desktop. Another RPM owning `/usr/bin/opencode` must be resolved explicitly before installation. A user-local `opencode` earlier in `PATH` can shadow this package without an RPM conflict; check `type -a opencode` and choose which installation to use. The package does not remove other installations or edit profiles.
+Starting with 2.6.6, the package no longer installs the standalone CLI or the public `opencode-cli` compatibility command. `/usr/bin/opencode` now launches the desktop. Install the upstream standalone CLI separately if you need it, and check `type -a opencode` to see which command your shell will run. Another RPM owning `/usr/bin/opencode` must be resolved before installation. The package does not remove other installations or edit profiles.
 
-The tested v2 CLI, desktop and local-plugin setup workflow does not require a
-separately installed system Bun package. See the
-[no-Bun validation report](docs/20261025-retire-bun-llm-wiki-validation.md) for
-exact versions, evidence and coverage limits.
+The [historical no-Bun validation report](docs/20261025-retire-bun-llm-wiki-validation.md)
+covers the earlier 2.1.4 package layout.
 
 Desktop verification after install:
 

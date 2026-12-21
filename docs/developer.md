@@ -93,15 +93,14 @@ The CI workflow discovers package specs from the package directories rather than
 - track stable v2 desktop publication, not the v1 GitHub Releases stream; Renovate reads `https://opencode.ai/update/api/latest`, the aggregate form of the same stable desktop and CLI records
 - the aggregate endpoint lets one native JSONata transform require exactly one matching stable desktop/CLI pair, both expected files, versioned URLs, SHA-256 metadata, and positive integer byte sizes; no hosted updater, custom script datasource, or channel change is involved
 - constrain updates to semver `>=2.0.0 <3.0.0`, ignore unstable releases, and disable rollback proposals; unavailable/malformed metadata must fail closed
-- metadata readiness is not executable or byte-integrity proof: source fetching and all three packaged CLI checks remain acceptance gates; recheck downloaded SHA-256 hashes for migration acceptance
-- repackage the version-pinned `https://opencode.ai/files/bin/<version>/opencode-desktop-linux-x86_64.rpm` and matching `opencode-linux-x64.tar.gz`; LICENSE comes from the corresponding `v<version>` Git tag
-- install the standalone CLI as `/usr/bin/opencode` and own the relative `/usr/bin/opencode-cli -> opencode` compatibility symlink; do not add package-wide Provides/Conflicts/Obsoletes merely for the command name
-- preserve `/opt/OpenCode/ai.opencode` and its private `resources/opencode-cli`; desktop entries use the desktop executable, not the public CLI
+- Renovate checks release metadata, not executable or byte integrity. The spec only fetches the version-pinned `https://opencode.ai/files/bin/<version>/opencode-desktop-linux-x86_64.rpm`; it uses the license and third-party notices shipped in that RPM
+- preserve the upstream `/usr/bin/opencode` desktop executable, `/opt/OpenCode/ai.opencode` symlink, desktop entries, icons and private runtime under `/usr/share/opencode`; there is no separate standalone CLI artifact or `/usr/bin/opencode-cli` compatibility symlink
+- when upstream omits `ai.opencode.desktop.metainfo.xml`, the spec installs a downstream AppStream listing without a screenshot; validate the installed tree offline and prefer upstream metadata if it returns
 - keep the package scoped to `x86_64` unless upstream release artifacts and repository architecture policy change together
-- preserve the upstream desktop payload under `/opt/OpenCode` as-is
-- check version, root help, and `service --help` for both public CLI names and the bundled CLI; v2 reports `opencode v<version>`
-- compare the extracted candidate `/opt/OpenCode` tree with the upstream RPM, including symlink targets; do not introduce build-ID links
-- test installation and v1 upgrades only in disposable Fedora containers with private home/XDG state; never mount the maintainer’s home, credentials, package database, desktop sockets, or user bus
+- validate both desktop entries and the compatibility symlink to the desktop; check the version marker, version, root help and `service --help` of the private bundled CLI
+- compare the extracted candidate desktop payload with the upstream RPM, including symlink targets; do not introduce build-ID links
+- compare the upstream and rebuilt RPM runtime requirements; retain upstream desktop library requirements that RPM does not detect automatically
+- test installation and upgrades only in disposable Fedora containers with private home/XDG state; never mount the maintainer’s home, credentials, package database, desktop sockets, or user bus
 - a virtual-display startup does not prove physical GPU, Wayland, GNOME/KDE launcher integration, or real-profile migration compatibility
 - keep strip-related BRP post-processing disabled unless the rebuilt package is proven to preserve the upstream binary payloads correctly
 

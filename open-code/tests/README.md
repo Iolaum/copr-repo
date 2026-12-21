@@ -28,6 +28,11 @@ than relabeling a live shared mount with private `:Z` labels.
 
 ## Migration sequence inside the container
 
+The migration sequence and no-system-Bun harness below target the historical
+2.1.4 package layout. They expect two public CLI names and the former Electron
+resource path, and do not apply unchanged to 2.6.6 and later packages. The
+release-feed fixture suite is independent of the installed command layout.
+
 1. Install the published v1 `open-code` RPM using DNF. The 2026-10-25 test used
    `open-code-1.19.4-1.fc44.x86_64`; pin and verify the baseline artifact rather
    than silently selecting a different release on a rerun.
