@@ -77,8 +77,8 @@ The expected result is that each new commit to `main` triggers a COPR rebuild fo
 
 The CI workflow discovers package specs from the package directories rather than a shared `specs/` directory.
 
-- CI and local acceptance use Fedora 44 (`fedora:44`); the GitHub Actions runner remains Ubuntu 24.04
-- prefer running local validation in a temporary Fedora 44 container with Podman rather than installing RPM tooling on the host
+- CI and local acceptance use Fedora 45 (`fedora:45`); the GitHub Actions runner remains Ubuntu 24.04
+- prefer running local validation in a temporary Fedora 45 container with Podman rather than installing RPM tooling on the host
 - changing the CI target does not modify COPR chroots or retire Fedora 43
 - start the container in an existing workdir such as `/root`, copy the repository into `/work`, and run validation from `/work`
 - enable the published `iolaum/aitoolkit` COPR repository before resolving build dependencies

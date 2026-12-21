@@ -58,7 +58,7 @@ Use a command like:
 podman run --rm -i \
   -v "$PWD":/src:ro,Z \
   --workdir /root \
-  fedora:44 \
+  fedora:45 \
   bash <<'EOF'
 set -euo pipefail
 
