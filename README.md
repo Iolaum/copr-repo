@@ -77,7 +77,7 @@ Desktop verification after install:
 - COPR package name: `python-hf-xet`
 - installable RPM name: `python3-hf-xet`
 - primary architecture: `x86_64`
-- package the upstream Linux `cp37-abi3` wheel for the standard Fedora CPython build
+- package the upstream Linux `cp38-abi3` wheel for the standard Fedora CPython build
 - do not switch to the upstream `cp313t` or `cp314t` wheels for normal Fedora builds; those target free-threaded Python variants
 
 This approach keeps the repository aligned with its current binary-repackaging strategy while still selecting a Python-compatible upstream artifact across supported Fedora releases.
@@ -85,7 +85,7 @@ This approach keeps the repository aligned with its current binary-repackaging s
 Packaging note:
 
 - `hf-xet` is built upstream from Rust sources using maturin/PyO3
-- the published `cp37-abi3` wheel works across supported Fedora Python versions with the default interpreter
+- the published `cp38-abi3` wheel works across supported Fedora Python versions with the default interpreter
 - rebuilding from source would require a much heavier Rust workspace toolchain and is intentionally avoided here
 
 Install on Fedora:
@@ -103,6 +103,7 @@ python3 -c "import hf_xet"
 - initial target architecture: `x86_64`
 - package the upstream PyPI source release
 - preserve the upstream `hf` and `tiny-agents` CLI entry points
+- use `hf` instead of `huggingface-cli`, which upstream no longer ships
 
 This approach keeps the repository aligned with its Python source-packaging workflow while relying on separately packaged Fedora or COPR dependencies for the components that upstream expects at runtime.
 

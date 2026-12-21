@@ -2,7 +2,7 @@
 
 Name:           python-huggingface-hub
 # renovate: datasource=pypi depName=huggingface_hub
-Version:        1.33.0
+Version:        2.8.0
 Release:        1%{?dist}
 Summary:        Client library to handle repos on the Hugging Face Hub
 
@@ -32,7 +32,7 @@ It also installs the upstream hf CLI and the tiny-agents helper command.
 
 %package -n python3-huggingface-hub
 Summary:        %{summary}
-Requires:       python3dist(mcp) >= 1.8.0
+Requires:       (python3dist(mcp) >= 1.9.4 with python3dist(mcp) < 2)
 
 %description -n python3-huggingface-hub %_description
 
@@ -60,7 +60,6 @@ test -x %{buildroot}%{_bindir}/tiny-agents
 %license LICENSE
 %doc README.md
 %{_bindir}/hf
-%{_bindir}/huggingface-cli
 %{_bindir}/tiny-agents
 
 

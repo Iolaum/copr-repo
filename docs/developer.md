@@ -107,7 +107,7 @@ The CI workflow discovers package specs from the package directories rather than
 ### python-hf-xet
 
 - keep the package naming Fedora-style: source package `python-hf-xet`, installable package `python3-hf-xet`
-- use the upstream Linux `cp37-abi3` wheel for standard Fedora builds on `x86_64`
+- use the upstream Linux `cp38-abi3` wheel for standard Fedora builds on `x86_64`
 - do not switch to the upstream `cp313t` or `cp314t` wheels unless the packaging target explicitly changes to free-threaded Python
 - avoid switching this package to a source build unless the repository intentionally adopts a Rust-native packaging workflow for it
 

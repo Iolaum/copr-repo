@@ -1,15 +1,15 @@
 %global debug_package %{nil}
-%global wheel_name hf_xet-%{version}-cp37-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+%global wheel_name hf_xet-%{version}-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
 
 Name: python-hf-xet
 # renovate: datasource=github-releases depName=huggingface/xet-core
-Version: 1.5.0
-Release: 2%{?dist}
+Version: 1.8.2
+Release: 1%{?dist}
 Summary: Python bindings for Hugging Face Xet storage
 
 License: Apache-2.0
 URL: https://github.com/huggingface/xet-core
-Source0: %{url}/releases/download/%{version}/%{wheel_name}
+Source0: %{url}/releases/download/v%{version}/%{wheel_name}
 
 ExclusiveArch: x86_64
 
